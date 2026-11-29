@@ -576,6 +576,71 @@ button:hover
     color: gray;
 }
 
+.authPage
+{
+    max-width: 500px;
+    margin: 50px auto;
+}
+
+.authPage h1
+{
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.authPage p
+{
+    margin-bottom: 20px;
+}
+
+.authPage form
+{
+    margin-top: 25px;
+}
+
+.authPage form div
+{
+    margin-bottom: 20px;
+}
+
+.authPage label
+{
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.authPage input
+{
+    width: 100%;
+    padding: 12px;
+
+    border: 2px solid black;
+    border-radius: 5px;
+
+    font-family: inherit;
+    font-size: 16px;
+
+    box-sizing: border-box;
+}
+
+.authPage button
+{
+    width: 100%;
+    margin-top: 10px;
+}
+
+.authPage a
+{
+    color: black;
+}
+
+.authPage .error
+{
+    color: darkred;
+    font-weight: bold;
+}
+
 /* Mobile */
 
 @media (max-width: 800px)

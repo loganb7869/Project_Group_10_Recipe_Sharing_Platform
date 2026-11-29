@@ -1,39 +1,79 @@
 <%- include("../partials/header.ejs") %>
 
 <body>
-    <div class="container">
+    <nav>
+        <h2><a href="/">RECIPE GO</a></h2>
 
-        <div class="card">
-            <div class="card-body">
-                <h2 class="card-title">Sign Up</h2>
-
-                <form action="/signup" method="POST">
-
-                    <div class="mb-3">
-                        <label for="user_id">User ID: </label>
-                        <input type="text" id="user_id" name="user_id" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="blogTitle">Name: </label>
-                        <input type="text" id="name" name="name" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="blogContent">Password: </label>
-                        <input type="text" id="password" name="password" required>
-                    </div>
-                    
-                    <button class="btn btn-secondary me-2">Sign Up</button>
-                    <a href="/" class="btn btn-success">Go Back Home</a>
-                    <br>
-                    <% if (error !== null) { %>
-                        <p class="alert"><%= error %></p>
-                    <% } %>
-                </form>
-            </div>
+        <div>
+            <a href="/">HOME</a>
+            <a href="/saved">SAVED</a>
+            <a href="/signin">LOGIN</a>
         </div>
+    </nav>
     
-    </div>
+    <main class="authPage">
+        <h1>CREATE AN ACCOUNT</h1>
+        <p>Join Recipe GO today!</p>
+
+        <form action="/signup" method="POST" id="signupForm">
+
+            <div>
+                <label for="user_id">USERNAME</label>
+                <input type="text" id="user_id" name="user_id" maxlength="50" autocomplete="username" required>
+            </div>
+
+            <div>
+                <label for="name">NAME</label>
+                <input type="text" id="name" name="name" maxlength="100" autocomplete="name" required>
+            </div>
+
+            <div>
+                <label for="password">PASSWORD</label>
+                <input type="password" id="password" name="password" minlength="8" autocomplete="password123" required>
+            </div>
+
+            <div>
+                <label for="confirmPassowrd">CONFIRM PASSWORD</label>
+                <input type="password" id="confirmPassword" minlength="8" autocomplete="password123" required>
+            </div>
+
+            <% if (error) { %>
+                <p class="error"><%= error %></p>
+            <% } %>
+
+            <p id="formError" class="error" role="alert" hidden></p>
+
+            <button type="submit">CREATE ACCOUNT</button>
+
+        </form>
+
+        <p>
+            Log into an existing account.
+            <a href="/signin">LOG IN</a>
+        </p>
+
+    </main>
+
+    <script>
+        const form = document.getElementById("signupForm");
+
+        const password = document.getElementById("password");
+        const confirmPassword = document.getElementById("confirmPassword");
+        const formError = document.getElementById("formError");
+
+        form.addEventListener("submit", function(event)
+        {
+            if (password.value !== confirmPassword.value)
+            {
+                event.preventDefault();
+                formError.textContent = "Passwords do not match!";
+                formError.hidden = false;
+            }
+            else
+            {
+                formError.hidden = true;
+            }
+        });
+    </script>
 </body>
 </html>
