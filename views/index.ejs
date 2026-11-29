@@ -7,6 +7,7 @@
         <div>
             <a href="/">HOME</a>
             <a href="/saved">SAVED</a>
+            <a href="/profile_preview">PROFILE</a>
             <a href="/signin">LOGIN</a>
         </div>
     </nav>
@@ -66,6 +67,38 @@
                     </select>
                 </div>
 
+                <div>
+                    <label for="ingredientFilter">INGREDIENTS</label>
+
+                    <input type="text" id="ingredientFilter"
+                        placeholder="Search Ingredients...">
+                </div>
+
+                <div>
+                    <label for="cuisineFilter">CUISINE</label>
+
+                    <select id="cuisineFilter">
+                        <option value="all">Any Cuisine</option>
+                        <option value="Italian">Italian</option>
+                        <option value="American">American</option>
+                        <option value="Mexican">Mexican</option>
+                        <option value="Asian">Asian</option>
+                        <option value="Mediterranean">Mediterranean</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="dietFilter">DIETARY RESTRICTIONS</label>
+
+                    <select id="dietFilter">
+                        <option value="all">Any Diet</option>
+                        <option value="Gluten Free">Gluten Free</option>
+                        <option value="Vegetarian">Vegetarian</option>
+                        <option value="Vegan">Vegan</option>
+                        <option value="Dairy Free">Dairy Free</option>
+                    </select>
+                </div>
+
                 <button type="button" id="clearFilters">
                     CLEAR FILTERS
                 </button>
@@ -76,15 +109,54 @@
                     <!--PLEASE REMOVE ME LATER-->
                     
                     <% const recipes = [
-                    { name: "Spaghetti", time: 30, difficulty: "Easy", rating: 5 },
-                    { name: "Pancakes", time: 20, difficulty: "Easy", rating: 4 },
-                    { name: "Salad", time: 15, difficulty: "Easy", rating: 4 },
-                    { name: "Burger", time: 35, difficulty: "Medium", rating: 5 }
-                    ]; %>
+                        {
+                            name: "Spaghetti",
+                            time: 30,
+                            difficulty: "Easy",
+                            rating: 5,
+                            ingredients: "pasta,tomato,garlic",
+                            cuisine: "Italian",
+                            diet: "Vegetarian"
+                        },
+                        {
+                            name: "Pancakes",
+                            time: 20,
+                            difficulty: "Easy",
+                            rating: 4,
+                            ingredients: "flour,milk,eggs",
+                            cuisine: "American",
+                            diet: "Vegetarian"
+                        },
+                        {
+                            name: "Salad",
+                            time: 15,
+                            difficulty: "Easy",
+                            rating: 4,
+                            ingredients: "lettuce,tomato,cucumber",
+                            cuisine: "Mediterranean",
+                            diet: "Vegan"
+                        },
+                        {
+                            name: "Burger",
+                            time: 35,
+                            difficulty: "Medium",
+                            rating: 5,
+                            ingredients: "beef,bun,cheese",
+                            cuisine: "American",
+                            diet: "No Restrictions"
+                        }
+                        ]; %>
 
-                    <% recipes.forEach(recipe => { %>
+                        <% recipes.forEach(function(recipe) { %>
 
-                        <article class="recipe" data-name="<%= recipe.name.toLowerCase() %>" data-time="<%= recipe.time %>" data-difficulty="<%= recipe.difficulty %>" data-rating="<%= recipe.rating %>">
+                        <article class="recipe"
+                        data-name="<%= recipe.name.toLowerCase() %>"
+                        data-time="<%= recipe.time %>"
+                        data-difficulty="<%= recipe.difficulty %>"
+                        data-rating="<%= recipe.rating %>"
+                        data-ingredients="<%= recipe.ingredients %>"
+                        data-cuisine="<%= recipe.cuisine %>"
+                        data-diet="<%= recipe.diet %>">
 
                             <div class="recipeImage">
                                 <p><%= recipe.name %></p>
@@ -125,5 +197,121 @@
         </section>
 
     </main>
+
+    <script>
+        const searchForm = document.getElementById("searchForm");
+        const search = document.getElementById("search");
+
+        const recipes = document.querySelectorAll(".recipe");
+        const noResults = document.getElementById("noResults");
+
+        const filterButton = document.getElementById("filterButton");
+        const filters = document.getElementById("filters");
+
+        const timeFilter = document.getElementById("timeFilter");
+        const difficultyFilter = document.getElementById("difficultyFilter");
+        const ratingFilter = document.getElementById("ratingFilter");
+
+        const ingredientFilter = document.getElementById("ingredientFilter");
+        const cuisineFilter = document.getElementById("cuisineFilter");
+        const dietFilter = document.getElementById("dietFilter");
+
+        const clearFilters = document.getElementById("clearFilters");
+
+        filterButton.addEventListener("click", function()
+        {
+            filters.hidden = !filters.hidden;
+        });
+
+        searchForm.addEventListener("submit", function(event)
+        {
+            event.preventDefault();
+            filterRecipes();
+        });
+
+        search.addEventListener("input", filterRecipes);
+        ingredientFilter.addEventListener("input", filterRecipes);
+
+        timeFilter.addEventListener("change", filterRecipes);
+        difficultyFilter.addEventListener("change", filterRecipes);
+        ratingFilter.addEventListener("change", filterRecipes);
+        cuisineFilter.addEventListener("change", filterRecipes);
+        dietFilter.addEventListener("change", filterRecipes);
+
+        clearFilters.addEventListener("click", function()
+        {
+            search.value = "";
+            ingredientFilter.value = "";
+
+            timeFilter.value = "0";
+            difficultyFilter.value = "all";
+            ratingFilter.value = "0";
+            cuisineFilter.value = "all";
+            dietFilter.value = "all";
+
+            filterRecipes();
+        });
+
+        function filterRecipes()
+        {
+            const keyword = search.value.toLowerCase().trim();
+            const ingredient = ingredientFilter.value.toLowerCase().trim();
+
+            const maxTime = Number(timeFilter.value);
+            const difficulty = difficultyFilter.value;
+            const minRating = Number(ratingFilter.value);
+
+            const cuisine = cuisineFilter.value.toLowerCase();
+            const diet = dietFilter.value.toLowerCase();
+
+            let found = false;
+
+            recipes.forEach(function(recipe)
+            {
+                const name = recipe.dataset.name;
+                const time = Number(recipe.dataset.time);
+                const recipeDifficulty = recipe.dataset.difficulty;
+                const rating = Number(recipe.dataset.rating);
+
+                const ingredients = recipe.dataset.ingredients.toLowerCase();
+                const recipeCuisine = recipe.dataset.cuisine.toLowerCase();
+                const recipeDiet = recipe.dataset.diet.toLowerCase();
+
+                const keywords = name + " " + ingredients + " " +
+                    recipeCuisine + " " + recipeDiet;
+
+                const matchesSearch = keywords.includes(keyword);
+
+                const matchesTime = maxTime === 0 || time <= maxTime;
+
+                const matchesDifficulty = difficulty === "all" ||
+                    recipeDifficulty === difficulty;
+
+                const matchesRating = rating >= minRating;
+
+                const matchesIngredients = ingredients.includes(ingredient);
+
+                const matchesCuisine = cuisine === "all" ||
+                    recipeCuisine === cuisine;
+
+                const matchesDiet = diet === "all" ||
+                    recipeDiet === diet;
+
+                if (matchesSearch && matchesTime &&
+                    matchesDifficulty && matchesRating &&
+                    matchesIngredients && matchesCuisine && matchesDiet)
+                {
+                    recipe.hidden = false;
+                    found = true;
+                }
+                else
+                {
+                    recipe.hidden = true;
+                }
+            });
+
+            noResults.hidden = found;
+        }
+    </script>
 </body>
 </html>
