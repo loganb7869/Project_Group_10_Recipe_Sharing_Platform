@@ -507,6 +507,31 @@ app.get("/saved", (req, res) => {
     });
 });
 
+app.get("/profile_preview", (req, res) => {
+    res.render("profile.ejs", {
+        title: "User Profile",
+
+        user: {
+            user_id: "demo_user",
+            name: "Demo User"
+        },
+
+        submittedRecipes: [
+            { title: "Spaghetti", time: 30, difficulty: "Easy" },
+            { title: "Pancakes", time: 20, difficulty: "Easy" }
+        ],
+
+        savedRecipes: [
+            { title: "Burger", time: 35, difficulty: "Medium" }
+        ],
+
+        collections: [
+            { name: "Dinner Ideas" },
+            { name: "Quick Meals" }
+        ]
+    });
+});
+
 
 /* IN PROGRESS (PHASE 2)
 // collections handler
