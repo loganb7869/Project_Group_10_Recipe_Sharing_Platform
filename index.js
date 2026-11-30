@@ -5,6 +5,10 @@ import path from 'node:path';
 import { fileURLToPath } from "node:url";
 import 'dotenv/config';
 
+// password encryption and salt rounds
+import bcrypt from 'bcryptjs';
+const salts = 10;
+
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const { Pool } = pg;
@@ -69,9 +73,11 @@ app.post('/signup', async (req, res) => {
                 error: "User already exists. Sign in or create a new user."
             });
         }
-
+        // hash the password of the new user
+        const hashed_password = bcrypt.hashSync(password, salts);
+        
         // add user into database
-        await pool.query('INSERT INTO users (user_id, password, name) VALUES ($1,$2,$3)', [user_id, password, name]);
+        await pool.query('INSERT INTO users (user_id, password, name) VALUES ($1,$2,$3)', [user_id, hashed_password, name]);
 
         // go to sign in page
         res.redirect('/signin');
@@ -119,21 +125,44 @@ app.get('/signin', (req, res) => {
 // sigin post handler
 app.post('/signin', async (req, res) => {
     const { user_id, password } = req.body;
-    const result = await pool.query('SELECT * FROM users WHERE user_id=$1 AND password=$2', [user_id, password]);
+    try {
+        // find the user
+        const result = await pool.query('SELECT * FROM users WHERE user_id=$1', [user_id]);
 
-    if (result.rows.length === 0) {
-        return res.render('signin', {
-            title: "Sign In",
-            error: "Username or password is incorrect."
-        });
-    }   
+        // if user not found
+        if (result.rows.length === 0) {
+            // return error
+            return res.render('signin', {
+                title: "Sign In",
+                error: "Username or password is incorrect."
+            });
+        }
+        // store the hashed password
+        const hashed_password = result.rows[0].password;
 
-    // store session storage variables
-    req.session.userId = result.rows[0].user_id;
-    req.session.userName = result.rows[0].name;
+        // store result of comparing hashed password with returned
+        const matched_passwords = await bcrypt.compare(password, hashed_password);
 
-    // go back to hompeage
-    res.redirect("/");
+        // if passwords match
+        if (matched_passwords) {
+            // store session storage variables
+            req.session.userId = result.rows[0].user_id;
+            req.session.userName = result.rows[0].name;
+
+            // go back to hompeage
+            res.redirect("/");
+        } else {
+            // password hash incorrect
+            return res.render('signin', {
+                title: "Sign In",
+                error: "Username or password is incorrect."
+            });
+        }
+    } catch (err) {
+        // return error if user login fails
+        console.error(err);
+        res.send("Error logining in user. Try again later.");
+    }
 });
 
 // submit recipe handler
@@ -205,19 +234,19 @@ app.get("/view_recipe", async (req, res) => {
 
         // if both filters selected
         if (time && difficulty) {
-            result = await pool.query('SELECT * FROM recipes WHERE time_to_cook <= $1 AND difficulty = $2 ORDER BY recipe_id DESC', [time, difficulty]);
+            result = await pool.query('SELECT recipes.*, (SELECT COUNT(*) FROM comments WHERE comments.recipe_id = recipes.recipe_id) AS comment_count, (SELECT AVG(score) FROM ratings WHERE ratings.recipe_id = recipes.recipe_id) AS average_score FROM recipes WHERE time_to_cook <= $1 AND difficulty = $2 ORDER BY recipe_id DESC', [time, difficulty]);
         }
         // if time filter selected
         else if (time) {
-            result = await pool.query('SELECT * FROM recipes WHERE time_to_cook <= $1 ORDER BY recipe_id DESC', [time]);
+            result = await pool.query('SELECT recipes.*, (SELECT COUNT(*) FROM comments WHERE comments.recipe_id = recipes.recipe_id) AS comment_count, (SELECT AVG(score) FROM ratings WHERE ratings.recipe_id = recipes.recipe_id) AS average_score FROM recipes WHERE time_to_cook <= $1 ORDER BY recipe_id DESC', [time]);
         }
         // if difficulty filter selected
         else if (difficulty) {
-            result = await pool.query('SELECT * FROM recipes WHERE difficulty = $1 ORDER BY recipe_id DESC', [difficulty]);
+            result = await pool.query('SELECT recipes.*, (SELECT COUNT(*) FROM comments WHERE comments.recipe_id = recipes.recipe_id) AS comment_count, (SELECT AVG(score) FROM ratings WHERE ratings.recipe_id = recipes.recipe_id) AS average_score FROM recipes WHERE difficulty = $1 ORDER BY recipe_id DESC', [difficulty]);
         } 
         // otherwise, display all recipes
         else {
-            result = await pool.query('SELECT * FROM recipes ORDER BY recipe_id DESC');
+            result = await pool.query('SELECT recipes.*, (SELECT COUNT(*) FROM comments WHERE comments.recipe_id = recipes.recipe_id) AS comment_count, (SELECT AVG(score) FROM ratings WHERE ratings.recipe_id = recipes.recipe_id) AS average_score FROM recipes ORDER BY recipe_id DESC');
         }
 
         // render the page and pass returned recipes
@@ -532,15 +561,133 @@ app.get("/profile_preview", (req, res) => {
     });
 });
 
-
-/* IN PROGRESS (PHASE 2)
 // collections handler
 app.get("/collections/:id", async (req, res) => {
+    // check if user is signed in
+    if (!req.session.userId) {
+        return res.redirect("/signin");
+    }
+
+    // store collection id and user id
+    const collection_id = req.params.id;
+    const user_id = req.session.userId;
+
+    // get collection information
+    try {
+        // get the collection
+        const result = await pool.query('SELECT * FROM collections WHERE collection_id = $1 AND user_id = $2', [collection_id, user_id]);
+
+        // if nothing is returned
+        if (result.rowCount === 0) {
+            // return a 404 error
+            return res.status(404).send("Collection display failed.");
+        }
+
+        // get the recipes from the collection
+        const recipes = await pool.query('SELECT recipes.* FROM recipes JOIN recipe_collections ON recipes.recipe_id = recipe_collections.recipe_id WHERE recipe_collections.collection_id = $1 ORDER BY recipes.recipe_id DESC', [collection_id]);
+    
+        // render the collection and its recipes
+        res.render("view_collection.ejs", {
+            title: result.rows[0].name_of_collection,
+            error: null,
+            collection: result.rows[0],
+            recipes: recipes.rows
+        });
+
+    } catch (err) {
+        // display error for failure to remove recipe
+        console.error(err);
+        res.send("Error displaying collection. Try again later.");
+    }
+});
+
+// handler for searching recipes
+app.get("/search", async (req, res) => {
+    // store the returned search
+    const { search } = req.query;
+
+    // if the search is empty
+    if (!search) {
+        // return blank values
+        return res.json({
+            recipes: [],
+            ingredients: []
+        });
+    }
+
+    // use the search word for autofill recommendations
+    try {
+        // store the recipes
+        const recipes = await pool.query('SELECT recipe_id, title FROM recipes WHERE title ILIKE $1 ORDER BY title ASC', [`%${search}%`]);
+
+        // store the ingredients
+        const ingredients = await pool.query('SELECT ingredient_id, ingredient_name FROM ingredients WHERE ingredient_name ILIKE $1 ORDER BY ingredient_name ASC', [`%${search}%`]);
+
+        // return the autocomplete recommendations in json format
+        return res.json({
+            recipes: [recipes.rows],
+            ingredients: [ingredients.rows]
+        });
+    } catch (err) {
+        // display error for failure to search 
+        console.error(err);
+        res.send("Error searching. Try again later.");
+    }
+});
+
+// view comments per recipe
+app.get("/comments/:id", async (req, res) => {
+    // get the id of the recipe with the comments
+    const recipe_id = req.params.id;
+
+    // use the recipe id
+    try {
+        // find the comments attached to the recipe
+        const result = await pool.query('SELECT comments.*, users.name FROM comments JOIN users ON comments.user_id = users.user_id WHERE comments.recipe_id = $1 ORDER BY comments.created DESC', [recipe_id]);
+    
+        // send the resulting rows
+        res.json([result.rows]);
+    } catch (err) {
+        // display error for failure to search 
+        console.error(err);
+        res.send("Error displaying comments. Try again later.");
+    }
+});
+
+// handler for submitting comments
+app.post("/submit_comment", async (req, res) => {
     // check fif user is signed in
     if (!req.session.userId) {
         return res.redirect("/signin");
     }
-}); */
+
+    // store the recipe id and body of the comment
+    const { recipe_id, body } = req.body;
+
+    // store the user's id
+    const user = req.session.userId;
+
+    try {
+        // insert into the comment table with the recipe id, user info, and comment body
+        const result = await pool.query('INSERT INTO comments (recipe_id, user_id, body) VALUES ($1,$2,$3)', [recipe_id, user, body]);
+
+        // if comment failed to be added to database
+        if (result.rowCount !== 1) {
+            // return error
+            return res.render('recipe_view', {
+                title: "View Recipes",
+                error: "Comment saving failed. Try again.",
+            });
+        }
+
+        // redirect back to the recipe view
+        res.redirect("/view_recipe");
+    } catch (err) {
+        // display error for failure to add comment 
+        console.error(err);
+        res.send("Error adding comment. Try again later.");
+    }
+});
 
 // handle page not found
 app.use((req, res) => {
