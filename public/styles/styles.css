@@ -359,7 +359,8 @@ button:hover
     margin-bottom: 8px;
 }
 
-#filters select
+#filters select,
+#filters input
 {
     width: 100%;
     padding: 10px;
