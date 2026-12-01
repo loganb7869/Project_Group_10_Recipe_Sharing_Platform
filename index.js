@@ -226,7 +226,7 @@ app.post("/recipe_submit", async (req, res) => {
 // view recipe handler
 app.get("/view_recipe", async (req, res) => {
     // store filters if received
-    const { time, difficulty } = req.body;
+    const { time, difficulty } = req.query;
 
     try {
         // initialize result variable
@@ -558,6 +558,13 @@ app.get("/profile_preview", (req, res) => {
             { name: "Dinner Ideas" },
             { name: "Quick Meals" }
         ]
+    });
+});
+
+app.get("/preview_recipe", (req, res) => {
+    res.render("recipe_view.ejs", {
+        title: "Recipe Preview",
+        error: null
     });
 });
 

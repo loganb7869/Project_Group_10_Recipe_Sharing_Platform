@@ -14,7 +14,7 @@
 
     <main class="recipePage">
         <section>
-            <div class=""recipeDetails">
+            <div class="recipeDetails">
                 <div>
                     <h1>Spaghetti Prolly</h1>
                     <p>30 Minutes | Easy | Dinner</p>
@@ -40,9 +40,7 @@
                             <li>Add the sauce</li>
                         </ol>
                     </div>
-                </div>
-
-                <br>
+                </div>                
 
                 <div>
                     <div class="recipePhoto">
@@ -52,17 +50,222 @@
                     <h3>LEAVE A REVIEW</h3>
 
                     <div id="stars">
-                        <button type=""button" data-rating="1">☆</button>
-                        <button type=""button" data-rating="2">☆</button>
-                        <button type=""button" data-rating="3">☆</button>
-                        <button type=""button" data-rating="4">☆</button>
-                        <button type=""button" data-rating="5">☆</button>
+                        <button type="button" data-rating="1">☆</button>
+                        <button type="button" data-rating="2">☆</button>
+                        <button type="button" data-rating="3">☆</button>
+                        <button type="button" data-rating="4">☆</button>
+                        <button type="button" data-rating="5">☆</button>
                     </div>
 
                     <p id="ratingMessage"></p>
+
+                    <button type="button" id="submitRating">SUBMIT</button>
                 </div>
             </div>
         </section>
+
+        <section class="commentsSection">
+            <h2>COMMENTS SECTION</h2>
+
+            <p>
+                Average Rating: <span id="averageRating">N/A</span> |
+                <span id="reviewCount">0</span> Reviews
+            </p>
+
+            <h3>LEAVE A COMMENT</h3>
+
+            <form id="commentForm">
+                <textarea id="commentBody" rows="4" placeholder="Write comment..." required></textarea>
+
+                <button type="submit">POST</button>
+            </form>
+
+            <h3>COMMUNITY COMMENTS</h3>
+
+            <div id="commentList"></div>
+
+        </section>
+
     </main>
+
+    <script>
+        const commentForm = document.getElementById("commentForm");
+        const commentBody = document.getElementById("commentBody");
+        const commentList = document.getElementById("commentList");
+        const starButtons = document.querySelectorAll("#stars button");
+        const ratingMessage = document.getElementById("ratingMessage");
+        const submitRating = document.getElementById("submitRating");
+        const averageRating = document.getElementById("averageRating");
+        const reviewCount = document.getElementById("reviewCount");
+        const savedRating = sessionStorage.getItem("recipePreviewRating");
+
+        let selectedRating = 0;
+
+        function createComment(message)
+        {
+            const comment = document.createElement("article");
+            comment.className = "comment";
+
+            const name = document.createElement("h4");
+            name.textContent = "Demo User";
+
+            const text = document.createElement("p");
+            text.textContent = message;
+
+            const replyButton = document.createElement("button");
+            replyButton.type = "button";
+            replyButton.className = "replyButton";
+            replyButton.textContent = "REPLY";
+
+            comment.appendChild(name);
+            comment.appendChild(text);
+            comment.appendChild(replyButton);
+
+            return comment;
+        }
+
+        commentForm.addEventListener("submit", function(event)
+        {
+            event.preventDefault();
+
+            const message = commentBody.value.trim();
+
+            if (message === "")
+            {
+                return;
+            }
+
+            const comment = createComment(message);
+
+            commentList.prepend(comment);
+
+            commentBody.value = "";
+        });
+
+        commentList.addEventListener("click", function(event)
+        {
+            if (!event.target.classList.contains("replyButton"))
+            {
+                return;
+            }
+
+            const comment = event.target.closest(".comment");
+
+            if (comment.querySelector(":scope > .replyForm"))
+            {
+                return;
+            }
+
+            const form = document.createElement("form");
+            form.className = "replyForm";
+
+            const textarea = document.createElement("textarea");
+            textarea.placeholder = "Write a reply...";
+            textarea.required = true;
+            textarea.rows = 2;
+
+            const button = document.createElement("button");
+            button.type = "submit";
+            button.textContent = "POST REPLY";
+
+            form.appendChild(textarea);
+            form.appendChild(button);
+
+            event.target.after(form);
+
+            form.addEventListener("submit", function(event)
+            {
+                event.preventDefault();
+
+                const message = textarea.value.trim();
+
+                if (message === "")
+                {
+                    return;
+                }
+
+                let replies = comment.querySelector(":scope > .replies");
+
+                if (!replies)
+                {
+                    replies = document.createElement("div");
+                    replies.className = "replies";
+                    comment.appendChild(replies);
+                }
+
+                replies.appendChild(createComment(message));
+
+                form.remove();
+            });
+        });
+
+        starButtons.forEach(function(button)
+        {
+            button.addEventListener("click", function()
+            {
+                const rating = Number(button.dataset.rating);
+
+                starButtons.forEach(function(star)
+                {
+                    if (Number(star.dataset.rating) <= rating)
+                    {
+                        star.textContent = "★";
+                    }
+                    else
+                    {
+                        star.textContent = "☆";
+                    }
+                });
+
+                ratingMessage.textContent = "Selected Rating: " + rating + "/5";
+            });
+        });
+
+        if (savedRating !== null)
+            {
+                selectedRating = Number(savedRating);
+
+                updateStars();
+
+                averageRating.textContent = selectedRating.toFixed(1);
+                reviewCount.textContent = "1";
+
+                ratingMessage.textContent = "Your Rating: " + selectedRating + "/5";
+            }
+
+            submitRating.addEventListener("click", function()
+            {
+                if (selectedRating === 0)
+                {
+                    ratingMessage.textContent = "Please select a rating first!";
+                    return;
+                }
+
+                sessionStorage.setItem("recipePreviewRating", selectedRating);
+
+                averageRating.textContent = selectedRating.toFixed(1);
+                reviewCount.textContent = "1";
+
+                ratingMessage.textContent = "Rating submitted! " +
+                    selectedRating + "/5";
+            });
+
+            function updateStars()
+            {
+                starButtons.forEach(function(star)
+                {
+                    if (Number(star.dataset.rating) <= selectedRating)
+                    {
+                        star.textContent = "★";
+                    }
+                    else
+                    {
+                        star.textContent = "☆";
+                    }
+                });
+            }
+    </script>
+
+
 </body>
 </html>
