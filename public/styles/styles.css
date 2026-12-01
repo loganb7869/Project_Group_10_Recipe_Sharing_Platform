@@ -377,6 +377,44 @@ button:hover
     padding: 10px 15px;
 }
 
+#suggestions
+{
+    width: 60%;
+    max-width: 500px;
+
+    margin: 5px auto 0;
+
+    border: 2px solid black;
+    border-radius: 5px;
+
+    background-color: white;
+    text-align: left;
+    overflow: hidden;
+}
+
+#suggestions button
+{
+    display: block;
+    width: 100%;
+
+    padding: 12px;
+
+    background-color: white;
+    color: black;
+
+    border: none;
+    border-radius: 0;
+    text-align: left;
+
+    font-family: inherit;
+}
+
+#suggestions button:hover
+{
+    background-color: #eeeeee;
+}
+
+
 .recipe[hidden]
 {
     display: none;

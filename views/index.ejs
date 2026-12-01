@@ -18,8 +18,8 @@
 
             <form id="searchForm">
                 <input type="text" id="search" placeholder="Search Recipes...">
-                <button type="submit">SEARCH</button>
             </form>
+            <div id="suggestions" hidden></div>
         </header>
 
         <section>
@@ -201,6 +201,7 @@
     <script>
         const searchForm = document.getElementById("searchForm");
         const search = document.getElementById("search");
+        const suggestions = document.getElementById("suggestions");
 
         const recipes = document.querySelectorAll(".recipe");
         const noResults = document.getElementById("noResults");
@@ -229,7 +230,16 @@
             filterRecipes();
         });
 
-        search.addEventListener("input", filterRecipes);
+        search.addEventListener("input", function()
+        {
+            showSuggestions();
+
+            if (search.value.trim() === "")
+            {
+                filterRecipes();
+            }
+        });
+
         ingredientFilter.addEventListener("input", filterRecipes);
 
         timeFilter.addEventListener("change", filterRecipes);
@@ -312,6 +322,83 @@
 
             noResults.hidden = found;
         }
+
+        function showSuggestions()
+        {
+            const keyword = search.value.toLowerCase().trim();
+
+            suggestions.innerHTML = "";
+
+            if (keyword === "")
+            {
+                suggestions.hidden = true;
+                return;
+            }
+
+            const matches = [];
+            const added = new Set();
+
+            recipes.forEach(function(recipe)
+            {
+                const name = recipe.querySelector("h3").textContent.trim();
+
+                if (name.toLowerCase().includes(keyword))
+                {
+                    if (!added.has(name.toLowerCase()))
+                    {
+                        matches.push({
+                            name: name,
+                            type: "Recipe"
+                        });
+
+                        added.add(name.toLowerCase());
+                    }
+                }
+
+                const ingredients = recipe.dataset.ingredients.split(",");
+
+                ingredients.forEach(function(ingredient)
+                {
+                    ingredient = ingredient.trim();
+
+                    if (ingredient.toLowerCase().includes(keyword))
+                    {
+                        if (!added.has(ingredient.toLowerCase()))
+                        {
+                            matches.push({
+                                name: ingredient,
+                                type: "Ingredient"
+                            });
+
+                            added.add(ingredient.toLowerCase());
+                        }
+                    }
+                });
+            });
+
+            matches.slice(0, 6).forEach(function(match)
+            {
+                const button = document.createElement("button");
+
+                button.type = "button";
+                button.textContent = match.type + ": " + match.name;
+
+                button.addEventListener("click", function()
+                {
+                    search.value = match.name;
+
+                    filterRecipes();
+
+                    suggestions.hidden = true;
+                    suggestions.innerHTML = "";
+                });
+
+                suggestions.appendChild(button);
+            });
+
+            suggestions.hidden = matches.length === 0;
+        }
+
     </script>
 </body>
 </html>
