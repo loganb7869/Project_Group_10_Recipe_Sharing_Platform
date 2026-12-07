@@ -1,35 +1,48 @@
 <%- include("../partials/header.ejs") %>
 
 <body>
-    <div class="container">
+    <nav>
+        <h2><a href="/">RECIPE GO</a></h2>
 
-        <div class="card">
-            <div class="card-body">
-                <h2 class="card-title">Sign In</h2>
-
-                <form action="/signin" method="POST">
-
-                    <div class="mb-3">
-                        <label for="user_id">User ID: </label>
-                        <input type="text" id="user_id" name="user_id" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="password">Password: </label>
-                        <input type="text" id="password" name="password" required>
-                    </div>
-                    
-                    <button class="btn btn-secondary me-2">Sign In</button>
-                    <a href="/" class="btn btn-success">Go Back Home</a>
-                    <br>
-                    <p>No account? Create one <a href="/signup">here.</a></p>
-                    <% if (error !== null) { %>
-                        <p class="alert"><%= error %></p>
-                    <% } %>
-                </form>
-            </div>
+        <div>
+            <a href="/">HOME</a>
+            <a href="/saved">SAVED</a>
+            <a href="/profile_preview">PROFILE</a>
+            <a href="/signin">LOGIN</a>
         </div>
-    
-    </div>
+    </nav>
+
+    <main class="authPage">
+        <h1>WELCOME BACK</h1>
+        <p>Log into your Recipe GO account.</p>
+
+        <form action="/signin" method="POST">
+
+            <div>
+                <label for="user_id">USERNAME</label>
+                <input type="text" id="user_id" name="user_id" maxlength="50" autocomplete="username" required>
+            </div>
+
+            <div>
+                <label for="password">PASSWORD</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" required>
+            </div>
+
+            <% if (error) { %>
+                <p class="error" role="alert"><%= error %></p>
+            <% } %>
+
+            <button type="submit">LOG IN</button>
+
+        </form>
+
+        <br>
+        <p>
+            Create an account.
+            <a href="/signup">SIGN UP</a>
+        </p>
+
+    </main>
+
 </body>
 </html>

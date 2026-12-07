@@ -1,0 +1,812 @@
+body
+{
+    margin: 0;
+    font-family: 'Courier New', Courier, monospace;
+
+    background-color: rgb(244, 255, 251);
+    color: black;
+}
+
+[hidden]
+{
+    display: none !important;
+}
+
+nav
+{
+    background-color: white;
+
+    padding: 15px 40px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    border-bottom: 2px solid black;
+}
+
+nav h2
+{
+    margin: 0;
+    font-size: 25px;
+}
+
+nav a
+{
+    color: black;
+    text-decoration: none;
+}
+
+nav div
+{
+    display: flex;
+    gap: 20px;
+}
+
+nav a:hover
+{
+    text-decoration: underline;
+}
+
+main
+{
+    width: 90%;
+    max-width: 1200px;
+
+    margin: 40px auto;
+}
+
+header
+{
+    text-align: center;
+    padding: 30px 20px;
+}
+
+header h1
+{
+    font-size: 32px;
+    margin-bottom: 20px;
+}
+
+header form
+{
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+header input
+{
+    width: 60%;
+    max-width: 500px;
+
+    padding: 12px;
+
+    border: 2px solid gray;
+    border-radius: 6px;
+
+    font-size: 16px;
+}
+
+section
+{
+    background-color: rgb(214, 231, 232);
+
+    padding: 25px;
+    margin-bottom: 30px;
+
+    border-radius: 8px;
+}
+
+section h2
+{
+    margin-top: 0;
+}
+
+.sectionHeading
+{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 20px;
+}
+
+button
+{
+    padding: 10px 18px;
+
+    border: none;
+    border-radius: 5px;
+
+    background-color: black;
+    color: white;
+
+    font-size: 15px;
+
+    cursor: pointer;
+}
+
+button:hover
+{
+    background-color: gray;
+}
+
+.recipes
+{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.recipe
+{
+    padding: 15px;
+
+    border: 2px solid black;
+    border-radius: 10px;
+
+    background-color: white;
+}
+
+.recipeImage
+{
+    height: 140px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: #eeeeee;
+
+    border-radius: 6px;
+    margin-bottom: 15px;
+}
+
+.recipeImage p
+{
+    font-size: 20px;
+    text-align: center;
+}
+
+.recipe h3
+{
+    font-size: 22px;
+
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.recipe p
+{
+    margin-bottom: 10px;
+}
+
+.rating
+{
+    color: goldenrod;
+    font-weight: bold;
+}
+
+.recipe a
+{
+    display: inline-block;
+
+    padding: 8px 15px;
+
+    background-color: #bbbbbb;
+    color: black;
+
+    border-radius: 5px;
+
+    text-decoration: none;
+}
+
+.recipe a:hover
+{
+    background-color: gray;
+}
+
+.submitSection
+{
+    text-align: center;
+}
+
+.submitSection a
+{
+    display: inline-block;
+
+    padding: 10px 18px;
+
+    background-color: black;
+    color: white;
+
+    border-radius: 5px;
+
+    text-decoration: none;
+}
+
+.submitSection a:hover
+{
+    background-color: darkslategray;
+}
+
+.submissionPage
+{
+    max-width: 1100px;
+    margin: 25px auto;
+}
+
+.submissionHeading
+{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 20px;
+}
+
+.submissionHeading h2
+{
+    margin: 0;
+}
+
+.submissionHeading button
+{
+    background-color: white;
+    color: black;
+
+    border: 2px solid black;
+}
+
+.submissionHeading button:disabled
+{
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.submissionPage form div
+{
+    margin-bottom: 20px;
+}
+
+.submissionPage label
+{
+    display: block;
+
+    margin-bottom: 6px;
+    font-weight: bold;
+}
+
+.submissionPage input,
+.submissionPage textarea,
+.submissionPage select
+{
+    padding: 10px;
+
+    border: 2px solid black;
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 16px;
+
+    box-sizing: border-box;
+}
+
+.submissionPage input
+{
+    width: 45%;
+}
+
+.submissionPage textarea
+{
+    width: 45%;
+    resize: vertical;
+}
+
+#instructions
+{
+    width: 100%;
+}
+
+.recipeOptions
+{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.recipeOptions input,
+.recipeOptions select
+{
+    width: 100%;
+}
+
+.error
+{
+    color: darkred;
+}
+
+
+#filters
+{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 15px;
+
+    padding: 20px;
+    margin-bottom: 20px;
+
+    background-color: #eeeeee;
+    border-radius: 5px;
+}
+
+#filters[hidden]
+{
+    display: none;
+}
+
+#filters div
+{
+    flex: 1;
+    min-width: 150px;
+}
+
+#filters label
+{
+    display: block;
+    margin-bottom: 8px;
+}
+
+#filters select,
+#filters input
+{
+    width: 100%;
+    padding: 10px;
+
+    border: 1px solid black;
+    border-radius: 5px;
+
+    background-color: white;
+    font-family: inherit;
+}
+
+#clearFilters
+{
+    padding: 10px 15px;
+}
+
+#suggestions
+{
+    width: 60%;
+    max-width: 500px;
+
+    margin: 5px auto 0;
+
+    border: 2px solid black;
+    border-radius: 5px;
+
+    background-color: white;
+    text-align: left;
+    overflow: hidden;
+}
+
+#suggestions button
+{
+    display: block;
+    width: 100%;
+
+    padding: 12px;
+
+    background-color: white;
+    color: black;
+
+    border: none;
+    border-radius: 0;
+    text-align: left;
+
+    font-family: inherit;
+}
+
+#suggestions button:hover
+{
+    background-color: #eeeeee;
+}
+
+
+.recipe[hidden]
+{
+    display: none;
+}
+
+#noResults
+{
+    text-align: center;
+    padding: 30px;
+    font-size: 18px;
+}
+
+
+.recipePage
+{
+    max-width: 1100px;
+    margin: 40px auto;
+}
+
+.recipeDetails
+{
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 25px;
+}
+
+.recipeDetails h1
+{
+    margin-top: 0;
+    margin-bottom: 5px;
+}
+
+.recipeDetails h3
+{
+    margin-top: 25px;
+    margin-bottom: 10px;
+}
+
+.recipeDetails ul
+{
+    padding-left: 20px;
+}
+
+.recipeDetails li
+{
+    margin-bottom: 8px;
+}
+
+.instructions
+{
+    border: 2px solid black;
+    border-radius: 10px;
+    padding: 15px;
+}
+
+.instructions ol
+{
+    margin: 0;
+    padding-left: 20px;
+}
+
+.recipePhoto
+{
+    height: 220px;
+
+    border: 2px solid black;
+    border-radius: 10px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+    background-color: #eeeeee;
+}
+
+.recipePhoto p
+{
+    max-width: 160px;
+}
+
+#stars
+{
+    display: flex;
+    gap: 5px;
+}
+
+#stars button
+{
+    background: none;
+    border: none;
+
+    padding: 0;
+
+    color: orange;
+    font-size: 30px;
+
+    cursor: pointer;
+}
+
+#stars button:hover
+{
+    color: darkorange;
+}
+
+#ratingMessage
+{
+    margin-top: 10px;
+}
+
+.commentsSection h3
+{
+    margin-top: 25px;
+}
+
+#commentForm textarea,
+.replyForm textarea
+{
+    width: 100%;
+    padding: 12px;
+
+    border: 2px solid black;
+    border-radius: 5px;
+
+    font-family: inherit;
+    font-size: 16px;
+
+    box-sizing: border-box;
+    resize: vertical;
+}
+.replyForm
+{
+    margin-top: 15px;
+}
+.replyForm button
+{
+    margin-top: 10px;
+}
+
+#commentForm button
+{
+    margin-top: 10px;
+}
+
+.comment
+{
+    background-color: white;
+
+    border: 2px solid black;
+    border-radius: 8px;
+
+    padding: 15px;
+    margin-top: 15px;
+}
+
+.comment h4
+{
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.replyButton
+{
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+.replies
+{
+    margin-left: 30px;
+    margin-top: 15px;
+    padding-left: 15px;
+
+    border-left: 3px solid gray;
+}
+
+@media (max-width: 700px)
+{
+    .recipeDetails
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .recipePhoto
+    {
+        height: 200px;
+    }
+}
+
+
+@media (max-width: 600px)
+{
+    .submissionPage
+    {
+        width: 95%;
+    }
+
+    .submissionPage input,
+    .submissionPage textarea
+    {
+        width: 100%;
+    }
+
+    .recipeOptions
+    {
+        grid-template-columns: 1fr;
+    }
+}
+
+.savedPage
+{
+    max-width: 1100px;
+}
+
+.savedPage h1
+{
+    margin: 0;
+}
+
+.savedPage article
+{
+    padding: 15px;
+    margin-bottom: 15px;
+
+    border: 2px solid black;
+    border-radius: 8px;
+}
+
+.savedPage article h3
+{
+    margin-top: 0;
+}
+
+.savedPage select
+{
+    padding: 10px;
+    margin-right: 10px;
+    margin-bottom: 10px;
+
+    border: 1px solid black;
+    border-radius: 5px;
+}
+
+.savedPage li
+{
+    margin-bottom: 10px;
+}
+
+.savedPage li button
+{
+    padding: 5px 10px;
+    margin-left: 10px;
+}
+
+.saveRecipe
+{
+    margin-top: 10px;
+}
+
+#emptySaved,
+#emptyCollections
+{
+    padding: 15px;
+    color: gray;
+}
+
+.authPage
+{
+    max-width: 500px;
+    margin: 50px auto;
+}
+
+.authPage h1
+{
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.authPage p
+{
+    margin-bottom: 20px;
+}
+
+.authPage form
+{
+    margin-top: 25px;
+}
+
+.authPage form div
+{
+    margin-bottom: 20px;
+}
+
+.authPage label
+{
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.authPage input
+{
+    width: 100%;
+    padding: 12px;
+
+    border: 2px solid black;
+    border-radius: 5px;
+
+    font-family: inherit;
+    font-size: 16px;
+
+    box-sizing: border-box;
+}
+
+.authPage button
+{
+    width: 100%;
+    margin-top: 10px;
+}
+
+.authPage a
+{
+    color: black;
+}
+
+.authPage .error
+{
+    color: darkred;
+    font-weight: bold;
+}
+
+/* Mobile */
+
+@media (max-width: 800px)
+{
+    .recipes
+    {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px)
+{
+    nav
+    {
+        padding: 15px;
+    }
+
+    nav h2
+    {
+        font-size: 20px;
+    }
+
+    nav div
+    {
+        gap: 10px;
+    }
+
+    main
+    {
+        width: 95%;
+        margin: 20px auto;
+    }
+
+    header h1
+    {
+        font-size: 26px;
+    }
+
+    header form
+    {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    header input
+    {
+        width: 100%;
+    }
+
+    section
+    {
+        padding: 18px;
+    }
+
+    .recipes
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .recipe h3
+    {
+        font-size: 20px;
+    }
+}

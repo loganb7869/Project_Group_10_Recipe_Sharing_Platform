@@ -3,11 +3,10 @@ import pg from 'pg';
 import session from 'express-session';
 import path from 'node:path';
 import { fileURLToPath } from "node:url";
-import { diff } from "node:util";
-require('dotenv').config();
+import 'dotenv/config';
 
-// password encryption and salt rounds 
-const bcrypt = require('bcryptjs');
+// password encryption and salt rounds
+import bcrypt from 'bcryptjs';
 const salts = 10;
 
 const __filename = fileURLToPath(import.meta.url)
@@ -128,7 +127,7 @@ app.post('/signin', async (req, res) => {
     const { user_id, password } = req.body;
     try {
         // find the user
-        const result = await pool.query('SELECT * FROM users WHERE user_id=$1 AND password=$2', [user_id, password]);
+        const result = await pool.query('SELECT * FROM users WHERE user_id=$1', [user_id]);
 
         // if user not found
         if (result.rows.length === 0) {
@@ -227,7 +226,7 @@ app.post("/recipe_submit", async (req, res) => {
 // view recipe handler
 app.get("/view_recipe", async (req, res) => {
     // store filters if received
-    const { time, difficulty } = req.body;
+    const { time, difficulty } = req.query;
 
     try {
         // initialize result variable
@@ -534,6 +533,38 @@ app.get("/preview_submission", (req, res) => {
 app.get("/saved", (req, res) => {
     res.render("saved_recipes.ejs", {
         title: "Saved Recipes"
+    });
+});
+
+app.get("/profile_preview", (req, res) => {
+    res.render("profile.ejs", {
+        title: "User Profile",
+
+        user: {
+            user_id: "demo_user",
+            name: "Demo User"
+        },
+
+        submittedRecipes: [
+            { title: "Spaghetti", time: 30, difficulty: "Easy" },
+            { title: "Pancakes", time: 20, difficulty: "Easy" }
+        ],
+
+        savedRecipes: [
+            { title: "Burger", time: 35, difficulty: "Medium" }
+        ],
+
+        collections: [
+            { name: "Dinner Ideas" },
+            { name: "Quick Meals" }
+        ]
+    });
+});
+
+app.get("/preview_recipe", (req, res) => {
+    res.render("recipe_view.ejs", {
+        title: "Recipe Preview",
+        error: null
     });
 });
 
